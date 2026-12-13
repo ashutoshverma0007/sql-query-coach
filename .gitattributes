@@ -1,0 +1,3 @@
+# Keep shell scripts using LF so Docker Linux containers execute them cleanly on Windows
+*.sh text eol=lf
+mvnw text eol=lf

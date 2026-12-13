@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Query Coach</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="container header-inner">
+            <div>
+                <h1>SQL Query Coach</h1>
+                <p class="subtitle">Ask in plain English, read step-by-step SQL explanations, and run safe read-only PostgreSQL queries.</p>
+            </div>
+            <button id="schema-toggle-btn" type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="schema-panel">
+                Show Database Schema
+            </button>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <!-- Collapsible Schema Explorer (metadata only from GET /api/schema) -->
+        <section id="schema-panel" class="card schema-panel" hidden>
+            <div class="panel-header">
+                <h2>Sample Database Schema</h2>
+                <span class="badge badge-neutral">Read-Only PostgreSQL</span>
+            </div>
+            <div id="schema-content" class="schema-grid">
+                <p class="muted">Loading schema...</p>
+            </div>
+        </section>
+
+        <!-- Input Workspace -->
+        <section class="workspace-grid">
+            <!-- Ask in plain English -->
+            <form id="ask-form" class="card input-card">
+                <div class="panel-header">
+                    <h2>Ask in plain English</h2>
+                    <span id="question-counter" class="muted counter">0 / 500</span>
+                </div>
+
+                <div class="chips-section">
+                    <span class="chips-label">Try an example:</span>
+                    <div id="example-chips" class="chips-list">
+                        <button type="button" class="chip" data-question="List active employees with their department name">Active employees + department</button>
+                        <button type="button" class="chip" data-question="Show the top 3 highest current salaries with employee names">Top 3 current salaries</button>
+                        <button type="button" class="chip" data-question="What is the total project budget for each department?">Project budget by department</button>
+                        <button type="button" class="chip" data-question="Which employees have received more than one salary record?">Employees with raises</button>
+                        <button type="button" class="chip" data-question="List active projects and the full name of each project lead">Active projects + leads</button>
+                    </div>
+                </div>
+
+                <label for="question-input" class="sr-only">Your question in plain English</label>
+                <textarea
+                    id="question-input"
+                    rows="4"
+                    maxlength="500"
+                    placeholder="e.g., Show the average current salary for each department, sorted highest first."></textarea>
+
+                <div class="card-actions">
+                    <button id="ask-btn" type="submit" class="btn btn-primary">Ask &amp; Run</button>
+                </div>
+            </form>
+
+            <!-- Run or check student SQL -->
+            <section class="card input-card">
+                <div class="panel-header">
+                    <h2>Run my own SQL</h2>
+                    <span class="badge badge-neutral">SELECT only</span>
+                </div>
+
+                <label for="sql-input" class="sr-only">SQL query editor</label>
+                <textarea
+                    id="sql-input"
+                    class="sql-textarea"
+                    rows="6"
+                    spellcheck="false"
+                    placeholder="SELECT first_name, last_name, job_title FROM employees WHERE is_active = TRUE ORDER BY id LIMIT 10;"></textarea>
+
+                <div class="card-actions actions-split">
+                    <span class="muted hint-text">Max 100 rows &middot; 5s timeout &middot; no comments or `;` chains</span>
+                    <div class="button-group">
+                        <button id="check-btn" type="button" class="btn btn-secondary">Check my query</button>
+                        <button id="run-btn" type="button" class="btn btn-primary">Run SQL</button>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <!-- Loading and Error Banners -->
+        <div id="loading-banner" class="banner banner-loading" role="status" aria-live="polite" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="loading-text">Working...</span>
+        </div>
+
+        <div id="error-banner" class="banner banner-error" role="alert" hidden>
+            <strong id="error-title">Error:</strong>
+            <span id="error-message"></span>
+        </div>
+
+        <!-- Generated SQL & Step-by-Step Explanation / Check Feedback -->
+        <section id="coach-grid" class="coach-grid" hidden>
+            <article id="generated-sql-panel" class="card" hidden>
+                <div class="panel-header">
+                    <h2>Generated SQL</h2>
+                    <button id="copy-sql-btn" type="button" class="btn btn-small btn-secondary">Copy to SQL Editor</button>
+                </div>
+                <pre class="sql-preview"><code id="generated-sql-code"></code></pre>
+            </article>
+
+            <article id="explanation-panel" class="card" hidden>
+                <div class="panel-header">
+                    <h2 id="explanation-heading">Step-by-Step Explanation</h2>
+                    <span id="coach-badge" class="badge" hidden></span>
+                </div>
+                <p id="explanation-text" class="explanation-text"></p>
+
+                <div id="suggested-sql-box" class="suggested-box" hidden>
+                    <div class="suggested-header">
+                        <span>Suggested Fix</span>
+                        <button id="use-suggested-btn" type="button" class="btn btn-small btn-secondary">Use in SQL Editor</button>
+                    </div>
+                    <pre class="sql-preview"><code id="suggested-sql-code"></code></pre>
+                </div>
+            </article>
+        </section>
+
+        <!-- Results Table -->
+        <section id="results-panel" class="card results-panel" hidden>
+            <div class="panel-header">
+                <h2>Query Results</h2>
+                <span id="results-count" class="badge badge-neutral">0 rows</span>
+            </div>
+
+            <div id="truncation-notice" class="banner banner-warning" hidden>
+                Results were truncated at the maximum row limit. Add a WHERE clause or a smaller LIMIT to narrow your query.
+            </div>
+
+            <div id="results-table-wrap" class="table-wrap"></div>
+        </section>
+    </main>
+
+    <script src="/app.js" defer></script>
+</body>
+</html>
